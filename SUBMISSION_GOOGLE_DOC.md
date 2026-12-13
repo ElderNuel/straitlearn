@@ -84,7 +84,7 @@ Production hosting:
 - Backend: Render Web Service
 - Frontend: Vercel
 - Render build: `npm install && npx prisma generate && npm run build`
-- Render start: `npx prisma migrate deploy && node dist/main.js`
+- Render start: `npx prisma migrate deploy && npm run start:prod`
 - Vercel build: `npm run build`
 - Vercel output: `dist`
 

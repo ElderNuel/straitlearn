@@ -213,7 +213,7 @@ Attach `#file:ARCHITECTURE.md` in VS Code Copilot Chat (Agent mode) and paste:
 
 - **Memory (Context & Constraints)**:
   - Include `client/vercel.json` rewriting all SPA routes to `/index.html` so page refreshes on deep routes never return `404`.
-  - Document exact Render commands (`npm install && npx prisma generate && npm run build` and `npx prisma migrate deploy && node dist/main.js`), Neon PostgreSQL setup, CORS (`CLIENT_URL`), and free-tier cold-start handling.
+  - Document exact Render commands (`npm install && npx prisma generate && npm run build` and `npx prisma migrate deploy && npm run start:prod`), Neon PostgreSQL setup, CORS (`CLIENT_URL`), and free-tier cold-start handling.
   - Align `README.md` and `SUBMISSION_GOOGLE_DOC.md` with the Week 6 grading rubric (Presentation & Documentation 50%, Core Functionality 25%, UI/UX 10%, Code Quality 5%, Testing & Deployment 5%, Advanced Feature 5%).
 - **Assets (Target Files)**:
   - `client/vercel.json`
