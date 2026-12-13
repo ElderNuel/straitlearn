@@ -55,6 +55,7 @@ Set private `DEMO_STUDENT_PASSWORD` and `DEMO_EDUCATOR_PASSWORD` values before s
 3. Set `VITE_API_URL` to the deployed Render origin, for example `https://your-service.onrender.com`, without a trailing slash.
 4. Deploy.
 5. Confirm [client/vercel.json](./client/vercel.json) rewrites all SPA routes to `/index.html`.
+6. Open the exact Vercel domain shown under **Domains**: `https://straitlearn.vercel.app`. The misspelled host `strailearn.vercel.app` is not the project domain.
 
 After Vercel is deployed, set Render's `CLIENT_URL` to the exact Vercel origin and redeploy or restart the API. `api/src/main.ts` enables CORS using `CLIENT_URL`, then `FRONTEND_URL`, with localhost as the development fallback.
 
