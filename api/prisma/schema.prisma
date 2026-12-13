@@ -1,0 +1,95 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_UNPOOLED")
+}
+
+enum Role {
+  STUDENT
+  EDUCATOR
+  ADMIN
+}
+
+enum LanguageCode {
+  EN
+  IG
+  HA
+  YO
+  SW
+}
+
+model User {
+  id Int @id @default(autoincrement())
+  name String
+  email String @unique
+  passwordHash String
+  role Role @default(STUDENT)
+  preferredLanguage LanguageCode @default(EN)
+  progress LessonProgress[]
+  attempts QuizAttempt[]
+  createdAt DateTime @default(now())
+}
+
+model Course {
+  id Int @id @default(autoincrement())
+  title String
+  subject String
+  gradeLevel String
+  description String
+  translations Json?
+  lessons Lesson[]
+}
+
+model Lesson {
+  id Int @id @default(autoincrement())
+  courseId Int
+  course Course @relation(fields: [courseId], references: [id])
+  orderIndex Int
+  title String
+  storyScenario String
+  explanationBody String
+  everydayExample String
+  translations Json?
+  estimatedMinutes Int @default(5)
+  questions QuizQuestion[]
+  progressRecords LessonProgress[]
+}
+
+model QuizQuestion {
+  id Int @id @default(autoincrement())
+  lessonId Int
+  lesson Lesson @relation(fields: [lessonId], references: [id])
+  prompt String
+  options String[]
+  correctOptionIndex Int
+  remedialHint String
+  translations Json?
+}
+
+model LessonProgress {
+  id Int @id @default(autoincrement())
+  userId Int
+  user User @relation(fields: [userId], references: [id])
+  lessonId Int
+  lesson Lesson @relation(fields: [lessonId], references: [id])
+  completed Boolean @default(false)
+  mastered Boolean @default(false)
+  bestScore Int @default(0)
+  attemptsCount Int @default(0)
+  updatedAt DateTime @updatedAt
+  @@unique([userId, lessonId])
+}
+
+model QuizAttempt {
+  id Int @id @default(autoincrement())
+  userId Int
+  user User @relation(fields: [userId], references: [id])
+  lessonId Int
+  score Int
+  passed Boolean
+  createdAt DateTime @default(now())
+}
