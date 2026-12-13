@@ -23,7 +23,7 @@ Neon free-tier compute may scale to zero after inactivity. The first database re
    - Root Directory: `api`
    - Runtime: `Node`
    - Instance Type: `Free`
-   - Build Command: `npm install && npx prisma generate && npm run build`
+   - Build Command: `npm install --include=dev && npx prisma generate && npm run build`
    - Start Command: `npx prisma migrate deploy && node dist/main.js`
 4. Add environment variables:
    - `DATABASE_URL`: the Neon PostgreSQL connection string
@@ -52,6 +52,7 @@ Set private `DEMO_STUDENT_PASSWORD` and `DEMO_EDUCATOR_PASSWORD` values before s
    - Root Directory: `client`
    - Build Command: `npm run build`
    - Output Directory: `dist`
+   - Install Command: `npm install`
 3. Set `VITE_API_URL` to the deployed Render origin, for example `https://your-service.onrender.com`, without a trailing slash.
 4. Deploy.
 5. Confirm [client/vercel.json](./client/vercel.json) rewrites all SPA routes to `/index.html`.
@@ -95,13 +96,13 @@ Users should keep the app open and wait for the first request to finish. If a re
 
 ## 7. Troubleshooting
 
-| Symptom | Likely cause | Fix |
-| --- | --- | --- |
-| Browser CORS error | Render `CLIENT_URL` does not match Vercel | Set the exact frontend origin and restart the API |
-| Prisma module missing | Prisma Client was not generated | Ensure the Render build includes `npx prisma generate` |
-| Database migration failure | Wrong production migration command or connection | Use `npx prisma migrate deploy` with the Neon connection string |
-| JWT verification failure | Different signing secrets across deployments | Set the same production `JWT_SECRET` on the environment issuing and verifying tokens |
-| Deep-link refresh returns `404` | SPA rewrite is missing | Keep `client/vercel.json` and redeploy the frontend |
-| Validation is ignored | Global validation pipe is missing or misconfigured | Verify `app.useGlobalPipes` runs during Nest bootstrap |
-| Render request is slow | Free-service cold start | Retry after the service wakes; retain cached lessons while offline |
-| Neon query fails after a migration | Pooled or direct URL mismatch | Use the provider's direct URL for migrations and pooled URL for application traffic |
+| Symptom                            | Likely cause                                       | Fix                                                                                  |
+| ---------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Browser CORS error                 | Render `CLIENT_URL` does not match Vercel          | Set the exact frontend origin and restart the API                                    |
+| Prisma module missing              | Prisma Client was not generated                    | Ensure the Render build includes `npx prisma generate`                               |
+| Database migration failure         | Wrong production migration command or connection   | Use `npx prisma migrate deploy` with the Neon connection string                      |
+| JWT verification failure           | Different signing secrets across deployments       | Set the same production `JWT_SECRET` on the environment issuing and verifying tokens |
+| Deep-link refresh returns `404`    | SPA rewrite is missing                             | Keep `client/vercel.json` and redeploy the frontend                                  |
+| Validation is ignored              | Global validation pipe is missing or misconfigured | Verify `app.useGlobalPipes` runs during Nest bootstrap                               |
+| Render request is slow             | Free-service cold start                            | Retry after the service wakes; retain cached lessons while offline                   |
+| Neon query fails after a migration | Pooled or direct URL mismatch                      | Use the provider's direct URL for migrations and pooled URL for application traffic  |
