@@ -10,7 +10,7 @@ See [ARCHITECTURE.md](./ARCHITECTURE.md) for the system design and API contract.
 2. Choose a region close to the expected users.
 3. Copy the PostgreSQL connection string for the application branch.
 4. Keep the value outside source control and use it as `DATABASE_URL`.
-5. For migrations, Prisma can use a direct/unpooled connection in `DATABASE_URL_UNPOOLED` when the provider requires it.
+5. Use a Neon connection string that is visible to the Render service as `DATABASE_URL`.
 
 Neon free-tier compute may scale to zero after inactivity. The first database request may be slower while compute restarts.
 
@@ -27,7 +27,6 @@ Neon free-tier compute may scale to zero after inactivity. The first database re
    - Start Command: `npx prisma migrate deploy && node dist/main.js`
 4. Add environment variables:
    - `DATABASE_URL`: the Neon PostgreSQL connection string
-   - `DATABASE_URL_UNPOOLED`: the direct Neon PostgreSQL connection string
    - `JWT_SECRET`: a strong random production secret
    - `CLIENT_URL`: the exact Vercel frontend origin
    - `NODE_ENV`: `production`
