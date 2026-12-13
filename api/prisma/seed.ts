@@ -4,24 +4,31 @@ import * as bcrypt from 'bcryptjs'
 const prisma = new PrismaClient()
 
 async function main() {
+  const studentPassword = process.env.DEMO_STUDENT_PASSWORD
+  const educatorPassword = process.env.DEMO_EDUCATOR_PASSWORD
+
+  if (!studentPassword || !educatorPassword) {
+    throw new Error('Set DEMO_STUDENT_PASSWORD and DEMO_EDUCATOR_PASSWORD before seeding.')
+  }
+
   await prisma.user.upsert({
     where: { email: 'student@straitlearn.local' },
-    update: { passwordHash: await bcrypt.hash('Student@123', 12) },
+    update: { passwordHash: await bcrypt.hash(studentPassword, 12) },
     create: {
       name: 'StraitLearn Student',
       email: 'student@straitlearn.local',
-      passwordHash: await bcrypt.hash('Student@123', 12),
+      passwordHash: await bcrypt.hash(studentPassword, 12),
       role: 'STUDENT',
       preferredLanguage: 'EN',
     },
   })
   await prisma.user.upsert({
     where: { email: 'educator@straitlearn.local' },
-    update: { passwordHash: await bcrypt.hash('Educator@123', 12) },
+    update: { passwordHash: await bcrypt.hash(educatorPassword, 12) },
     create: {
       name: 'StraitLearn Educator',
       email: 'educator@straitlearn.local',
-      passwordHash: await bcrypt.hash('Educator@123', 12),
+      passwordHash: await bcrypt.hash(educatorPassword, 12),
       role: 'EDUCATOR',
       preferredLanguage: 'EN',
     },

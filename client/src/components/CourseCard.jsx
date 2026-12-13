@@ -8,8 +8,8 @@ export default function CourseCard({ course }) {
   const { language, bookmarks, toggleBookmark } = useLearning()
   const Icon = icons[course.icon] || BookOpen
   const saved = bookmarks.includes(course.id)
-  const title = course.title
-  const description = course.description[language] || course.description.EN
+  const title = typeof course.title === 'string' ? course.title : (course.title[language] || course.title.EN)
+  const description = typeof course.description === 'string' ? course.description : (course.description[language] || course.description.EN)
 
   return (
     <article className="group rounded-[1.75rem] border border-stone-200/80 bg-white p-5 shadow-soft transition hover:-translate-y-1">

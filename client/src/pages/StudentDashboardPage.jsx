@@ -21,7 +21,10 @@ export default function StudentDashboardPage() {
       <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_1fr]">
         <section className="rounded-[1.75rem] border border-stone-200 bg-white p-6">
           <h2 className="flex items-center gap-2 text-xl font-black"><BookOpen className="h-5 w-5 text-brand-600"/>Lessons in progress</h2>
-          {progress.length?<div className="mt-5 space-y-3">{progress.map((item)=><Link key={item.lessonId} to={`/lesson/${item.lessonId}`} className="flex items-center justify-between rounded-xl bg-stone-50 p-4"><span className="font-bold">{item.lessonId.replaceAll('-',' ')}</span><span className="rounded-full bg-white px-3 py-1 text-sm font-black text-brand-700">{item.bestScore}%</span></Link>)}</div>:<div className="mt-5 rounded-xl bg-amber-50 p-5 text-stone-600">Start a story lesson to begin your list.</div>}
+          {progress.length?<div className="mt-5 space-y-3">{progress.map((item)=>{
+            const lessonId=String(item.lessonId)
+            return <Link key={lessonId} to={`/lesson/${lessonId}`} className="flex items-center justify-between rounded-xl bg-stone-50 p-4"><span className="font-bold">{lessonId.replaceAll('-',' ')}</span><span className="rounded-full bg-white px-3 py-1 text-sm font-black text-brand-700">{item.bestScore}%</span></Link>
+          })}</div>:<div className="mt-5 rounded-xl bg-amber-50 p-5 text-stone-600">Start a story lesson to begin your list.</div>}
         </section>
         <section className="rounded-[1.75rem] border border-stone-200 bg-white p-6">
           <h2 className="flex items-center gap-2 text-xl font-black"><Download className="h-5 w-5 text-green-700"/>Saved on this device</h2>

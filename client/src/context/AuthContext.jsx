@@ -13,6 +13,10 @@ export function AuthProvider({ children }) {
     const result = await api.login(email, password)
     localStorage.setItem('straitlearn_token', result.token)
     localStorage.setItem('straitlearn_user', JSON.stringify(result.user))
+    if (result.user?.preferredLanguage) {
+      localStorage.setItem('straitlearn_lang', result.user.preferredLanguage)
+      window.dispatchEvent(new CustomEvent('straitlearn-language-change', { detail: result.user.preferredLanguage }))
+    }
     setToken(result.token)
     setUser(result.user)
     return result
@@ -22,6 +26,10 @@ export function AuthProvider({ children }) {
     const result = await api.register(payload)
     localStorage.setItem('straitlearn_token', result.token)
     localStorage.setItem('straitlearn_user', JSON.stringify(result.user))
+    if (result.user?.preferredLanguage) {
+      localStorage.setItem('straitlearn_lang', result.user.preferredLanguage)
+      window.dispatchEvent(new CustomEvent('straitlearn-language-change', { detail: result.user.preferredLanguage }))
+    }
     setToken(result.token)
     setUser(result.user)
     return result

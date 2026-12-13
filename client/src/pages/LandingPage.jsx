@@ -1,14 +1,15 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, Heart, Languages, ShieldCheck, WifiOff } from 'lucide-react'
 import LanguageSelector from '../components/LanguageSelector'
-import { useAuth } from '../context/AuthContext'
 
 export default function LandingPage() {
   const navigate=useNavigate()
-  const { login }=useAuth()
-  const chooseRole=async (role)=>{
-    await login(role==='Teacher'?'educator@straitlearn.local':'student@straitlearn.local','Demo@123')
-    navigate(role==='Teacher'?'/educator':'/dashboard')
+  const chooseRole=(role)=>{
+    navigate('/login',{
+      state:{
+        email:role==='Teacher'?'educator@straitlearn.local':'student@straitlearn.local',
+      },
+    })
   }
   return (
     <div className="overflow-hidden">

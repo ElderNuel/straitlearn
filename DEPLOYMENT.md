@@ -1,104 +1,107 @@
-# StraitLearn — Free-Tier Deployment Guide (Neon + Render + Vercel)
+# StraitLearn Deployment Guide
 
-This guide documents the step-by-step production deployment workflow for **StraitLearn** using zero-cost free tiers across **Neon** (PostgreSQL database), **Render** (NestJS backend API), and **Vercel** (React + Vite frontend SPA), along with issues resolved and free-tier cold-start handling.
+This guide covers production deployment with Neon PostgreSQL, a Render NestJS Web Service, and a Vercel React SPA.
 
----
+See [ARCHITECTURE.md](./ARCHITECTURE.md) for the system design and API contract.
 
-## 1. Architecture & Hosting Summary
+## 1. Neon PostgreSQL
 
-| Layer | Service | Root Directory | Public Role |
-| :--- | :--- | :--- | :--- |
-| **Database** | Neon Serverless PostgreSQL (Free Tier) | N/A | Stores `User`, `Course`, `Lesson`, `QuizQuestion`, `QuizAttempt`, and `LessonProgress` without 30-day DB expiry |
-| **Backend API** | Render Web Service (Free Tier) | `api/` | Serves REST JSON endpoints (`auth`, `courses`, `lessons`, `quizzes`, `progress`) |
-| **Frontend SPA** | Vercel (Hobby Free Tier) | `client/` | Serves lightweight React + Vite + Tailwind app with `localStorage` offline support |
+1. Sign in to Neon and create a project.
+2. Choose a region close to the expected users.
+3. Copy the PostgreSQL connection string for the application branch.
+4. Keep the value outside source control and use it as `DATABASE_URL`.
+5. For migrations, Prisma can use a direct/unpooled connection in `DATABASE_URL_UNPOOLED` when the provider requires it.
 
----
+Neon free-tier compute may scale to zero after inactivity. The first database request may be slower while compute restarts.
 
-## 2. Step 1 — Provision PostgreSQL Database on Neon
+## 2. Render Backend
 
-1. Sign in to [Neon](https://neon.tech) and create a new project named **`straitlearn`**.
-2. Select the closest region and copy the pooled **PostgreSQL Connection String** (`DATABASE_URL`), ensuring `?sslmode=require` is included.
-3. Keep `DATABASE_URL` secret—never commit `.env` files to GitHub.
+1. Push the repository to GitHub.
+2. In Render, select **New → Web Service** and connect the repository.
+3. Configure:
+   - Name: `straitlearn-api`
+   - Root Directory: `api`
+   - Runtime: `Node`
+   - Instance Type: `Free`
+   - Build Command: `npm install && npx prisma generate && npm run build`
+   - Start Command: `npx prisma migrate deploy && node dist/main.js`
+4. Add environment variables:
+   - `DATABASE_URL`: the Neon PostgreSQL connection string
+   - `DATABASE_URL_UNPOOLED`: the direct Neon PostgreSQL connection string
+   - `JWT_SECRET`: a strong random production secret
+   - `CLIENT_URL`: the exact Vercel frontend origin
+   - `NODE_ENV`: `production`
+5. Deploy and inspect Render logs until migrations finish and NestJS starts.
 
----
+Do not run `npx prisma migrate dev` in production. It is interactive and can reset development data. Use `npx prisma migrate deploy` for committed migrations.
 
-## 3. Step 2 — Deploy NestJS Backend (`api/`) on Render
+Optional seed:
 
-1. Push your `straitlearn` repository to GitHub with `api/prisma/schema.prisma`, `api/prisma/migrations/`, and `api/prisma/seed.ts` committed.
-2. In [Render](https://render.com), click **New + → Web Service** and connect your `straitlearn` GitHub repository.
-3. Configure the service settings:
-   * **Name:** `straitlearn-api`
-   * **Root Directory:** `api`
-   * **Runtime:** `Node`
-   * **Instance Type:** `Free`
-   * **Build Command:**
-     ```bash
-     npm install && npx prisma generate && npm run build
-     ```
-   * **Start Command:**
-     ```bash
-     npx prisma migrate deploy && node dist/main.js
-     ```
-4. Add the following **Environment Variables** in Render:
-   * `DATABASE_URL` = `<your-neon-postgresql-connection-string>`
-   * `JWT_SECRET` = `<strong-random-32+-char-secret>`
-   * `CLIENT_URL` = `https://<your-vercel-domain>.vercel.app` (update once Vercel is deployed)
-   * `NODE_ENV` = `production`
-5. Click **Create Web Service** and wait for the deploy logs to confirm Prisma migrations applied and NestJS started cleanly.
-6. *(Optional Initial Seed)* If you want sample multilingual lessons populated in Neon right away, run once locally against Neon or via Render Shell:
-   ```bash
-   npx prisma db seed
-   ```
+```bash
+cd api
+npx prisma db seed
+```
 
----
+Set private `DEMO_STUDENT_PASSWORD` and `DEMO_EDUCATOR_PASSWORD` values before seeding. Do not publish these values or add them to deployment logs.
 
-## 4. Step 3 — Deploy React + Vite SPA (`client/`) on Vercel
+## 3. Vercel Frontend
 
-1. Confirm `client/vercel.json` exists in your repository so React Router deep links rewrite cleanly to `/index.html`:
-   ```json
-   {
-     "rewrites": [
-       { "source": "/(.*)", "destination": "/index.html" }
-     ]
-   }
-   ```
-2. In [Vercel](https://vercel.com), click **Add New → Project** and import your `straitlearn` GitHub repository.
-3. Configure the build settings:
-   * **Framework Preset:** `Vite`
-   * **Root Directory:** `client`
-   * **Build Command:** `npm run build`
-   * **Output Directory:** `dist`
-4. Add the **Environment Variable**:
-   * `VITE_API_URL` = `https://<your-render-service>.onrender.com` (no trailing slash)
-5. Click **Deploy**, copy your live Vercel URL, and update `CLIENT_URL` in Render's environment variables so CORS allows requests from your deployed frontend.
+1. In Vercel, choose **Add New → Project** and import the repository.
+2. Configure:
+   - Framework Preset: `Vite`
+   - Root Directory: `client`
+   - Build Command: `npm run build`
+   - Output Directory: `dist`
+3. Set `VITE_API_URL` to the deployed Render origin, for example `https://your-service.onrender.com`, without a trailing slash.
+4. Deploy.
+5. Confirm [client/vercel.json](./client/vercel.json) rewrites all SPA routes to `/index.html`.
 
----
+After Vercel is deployed, set Render's `CLIENT_URL` to the exact Vercel origin and redeploy or restart the API. `api/src/main.ts` enables CORS using `CLIENT_URL`, then `FRONTEND_URL`, with localhost as the development fallback.
 
-## 5. Production Issues & Edge Cases Solved
+## 4. CORS Configuration
 
-1. **Prisma Client Missing on Render Build (`Cannot find module '.prisma/client'`)**:
-   * *Cause:* Generated Prisma Client is excluded from Git (`node_modules/`).
-   * *Fix:* Explicitly included `npx prisma generate` inside Render's Build Command before `npm run build`.
-2. **Safe Production Migrations (`migrate dev` vs `migrate deploy`)**:
-   * *Cause:* `prisma migrate dev` is interactive and can reset production data.
-   * *Fix:* Configured Render's Start Command to run `npx prisma migrate deploy && node dist/main.js`, safely applying committed SQL migrations in order.
-3. **Browser `404` on Page Refresh in React Router**:
-   * *Cause:* Direct navigation or refresh on routes like `/lessons/1` or `/dashboard` looks for a static file on the host.
-   * *Fix:* Added `client/vercel.json` SPA rewrite rule routing all paths to `/index.html`.
-4. **CORS Blocked Requests Between Vercel & Render**:
-   * *Cause:* Default NestJS CORS configuration rejected cross-origin requests from the Vercel domain.
-   * *Fix:* Enabled `app.enableCors({ origin: process.env.CLIENT_URL || 'http://localhost:5173', credentials: true })` in `api/src/main.ts`.
-5. **Free-Tier Cold Starts & Intermittent Rural/Urban Connectivity**:
-   * *Cause:* Neon scales compute to zero after 5 minutes of inactivity and Render Free Web Services sleep after 15 minutes idle, causing a 15–30 second wake-up delay on the first request.
-   * *Fix:* Cached downloaded lessons and quizzes in `localStorage` (`straitlearn_offline_lessons`), queued offline completions in `straitlearn_pending_sync`, and displayed a plain-language message (*"Waking up your classroom... please wait a few seconds"*) when waking the API.
+The allowed origin must match the deployed frontend exactly, including `https://` and the domain, but normally not a trailing slash.
 
----
+- Local frontend: `http://localhost:5173`
+- Production frontend: `https://<your-vercel-project>.vercel.app`
+- API variable: `CLIENT_URL`
 
-## 6. Post-Deployment Verification Checklist
+Update both Vercel and Render after changing a custom domain.
 
-- [ ] `GET https://<your-api>.onrender.com/courses` returns JSON course data (`200 OK`).
-- [ ] Opening `https://<your-app>.vercel.app` loads the StraitLearn landing page and switching languages (`EN` / `IG` / `HA` / `YO` / `SW`) works without page reload errors.
-- [ ] Refreshing the browser on `/catalog` or `/dashboard` loads the page without a `404`.
-- [ ] Logging in as a Student, completing a quiz below `70%` unlocks Guided Remedial Hints, and scoring `>= 70%` marks the lesson mastered.
-- [ ] Saving a lesson offline persists across browser refresh in `localStorage` and syncs when online.
-- [ ] Live deployed URLs and screenshots are updated in `README.md` and the Week 6 Google Doc submission.
+## 5. Cold Starts
+
+Render Free Web Services can sleep after approximately 15 minutes of inactivity. Neon compute can also suspend while idle. The first request may take roughly 15–30 seconds while the API and database wake.
+
+StraitLearn reduces the impact:
+
+- Lessons and language preferences remain available in `localStorage`.
+- Offline progress is queued for later synchronization.
+- The UI shows plain-language waiting feedback.
+- The API returns to normal speed after the free-tier services become active.
+
+Users should keep the app open and wait for the first request to finish. If a request fails during startup, retry once after the API reports a healthy response.
+
+## 6. Verification Checklist
+
+- [ ] `GET https://<your-api>.onrender.com/courses` returns course JSON.
+- [ ] The Vercel landing page loads.
+- [ ] Login and registration reach the Render API.
+- [ ] Refreshing `/catalog`, `/dashboard`, `/lesson/:id`, or `/quiz/:id` returns the React app instead of a Vercel `404`.
+- [ ] A quiz below `70%` unlocks targeted hints.
+- [ ] A quiz at or above `70%` marks the lesson mastered.
+- [ ] Educator routes reject unauthenticated and student users.
+- [ ] Offline saving and pending sync work across a browser refresh.
+- [ ] The live frontend and API URLs are recorded in `README.md`.
+
+## 7. Troubleshooting
+
+| Symptom | Likely cause | Fix |
+| --- | --- | --- |
+| Browser CORS error | Render `CLIENT_URL` does not match Vercel | Set the exact frontend origin and restart the API |
+| Prisma module missing | Prisma Client was not generated | Ensure the Render build includes `npx prisma generate` |
+| Database migration failure | Wrong production migration command or connection | Use `npx prisma migrate deploy` with the Neon connection string |
+| JWT verification failure | Different signing secrets across deployments | Set the same production `JWT_SECRET` on the environment issuing and verifying tokens |
+| Deep-link refresh returns `404` | SPA rewrite is missing | Keep `client/vercel.json` and redeploy the frontend |
+| Validation is ignored | Global validation pipe is missing or misconfigured | Verify `app.useGlobalPipes` runs during Nest bootstrap |
+| Render request is slow | Free-service cold start | Retry after the service wakes; retain cached lessons while offline |
+| Neon query fails after a migration | Pooled or direct URL mismatch | Use the provider's direct URL for migrations and pooled URL for application traffic |

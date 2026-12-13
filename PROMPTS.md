@@ -232,8 +232,4 @@ Attach `#file:ARCHITECTURE.md` in VS Code Copilot Chat (Agent mode) and paste:
   - Never include real passwords, `DATABASE_URL` strings, or `JWT_SECRET` values in any file.
 - **Evaluation Criteria**:
   - All commands, environment variable names, and routes match the actual codebase accurately.
-- **Alternatives**:
-  - Include a 5–7 minute pitch script in `SUBMISSION_GOOGLE_DOC.md` highlighting how StraitLearn helps rural and urban underprivileged children learn in their own everyday context and language.
-- **Next Steps**:
-  - Push to GitHub, deploy Neon → Render → Vercel, capture screenshots of the live app, and submit your Google Doc link.
 ```

@@ -14,18 +14,25 @@ export default function CatalogPage() {
   const [subject,setSubject]=useState('')
   const [grade,setGrade]=useState('')
 
+  const [courseLessons,setCourseLessons]=useState([])
   useEffect(()=>{api.getCourses({search,subject,gradeLevel:grade}).then(setItems)},[search,subject,grade])
+  useEffect(()=>{
+    if(!courseId)return
+    api.getCourses({}).then((coursesFromApi)=>setItems(coursesFromApi))
+    api.getLessonsForCourse(courseId).then(setCourseLessons)
+  },[courseId])
 
   if(courseId){
-    const course=courses.find((item)=>item.id===courseId)
-    const courseLessons=lessons.filter((item)=>item.courseId===courseId)
+    const course=items.find((item)=>String(item.id)===String(courseId)) || courses.find((item)=>item.id===courseId)
+    const liveLessons=courseLessons.filter((item)=>String(item.courseId)===String(courseId))
+    const shownLessons=liveLessons.length?liveLessons:lessons.filter((item)=>item.courseId===courseId)
     if(!course)return <div className="mx-auto max-w-5xl px-4 py-16"><h1>We could not find that subject.</h1></div>
     return (
       <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
         <Link to="/catalog" className="text-sm font-bold text-brand-700">← All subjects</Link>
-        <h1 className="mt-4 text-fluid-lg font-black">{course.title}</h1>
-        <p className="mt-2 text-stone-600">{course.description[language]||course.description.EN}</p>
-        <div className="mt-8 grid gap-4">{courseLessons.map((lesson,index)=><Link key={lesson.id} to={`/lesson/${lesson.id}`} className="flex items-center gap-4 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm"><span className="grid h-12 w-12 place-items-center rounded-full bg-amber-100 font-black text-brand-700">{index+1}</span><div className="flex-1"><h2 className="font-extrabold text-stone-900">{lesson.title[language]||lesson.title.EN}</h2><p className="mt-1 text-sm text-stone-500">{lesson.minutes} min · Story lesson</p></div><span className="text-brand-700">→</span></Link>)}</div>
+        <h1 className="mt-4 text-fluid-lg font-black">{typeof course.title==='string'?course.title:(course.title[language]||course.title.EN)}</h1>
+        <p className="mt-2 text-stone-600">{typeof course.description==='string'?course.description:(course.description[language]||course.description.EN)}</p>
+        <div className="mt-8 grid gap-4">{shownLessons.map((lesson,index)=><Link key={lesson.id} to={`/lesson/${lesson.id}`} className="flex items-center gap-4 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm"><span className="grid h-12 w-12 place-items-center rounded-full bg-amber-100 font-black text-brand-700">{index+1}</span><div className="flex-1"><h2 className="font-extrabold text-stone-900">{typeof lesson.title==='string'?lesson.title:(lesson.title[language]||lesson.title.EN)}</h2><p className="mt-1 text-sm text-stone-500">{lesson.minutes||lesson.estimatedMinutes||5} min · Story lesson</p></div><span className="text-brand-700">→</span></Link>)}</div>
       </div>
     )
   }

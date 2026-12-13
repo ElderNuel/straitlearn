@@ -1,167 +1,154 @@
-# StraitLearn — Free, Offline-Ready Learning for Every Child (SDG 4)
+# StraitLearn
 
-**StraitLearn** is a full-stack e-learning web platform built for underprivileged children in rural villages and underserved urban communities. Aligned with **UN Sustainable Development Goal 4 (Quality Education)**, StraitLearn makes foundational learning—numeracy, literacy, everyday science, and safe phone/digital basics—simple, relatable, and accessible even on low-end devices and unstable internet connections.
+StraitLearn is a mobile-first, low-bandwidth learning platform for underprivileged children in rural villages and underserved urban communities. It aligns with UN Sustainable Development Goal 4: Quality Education (targets 4.1 and 4.6).
 
----
+## Live Submission Links
 
-## Live Links & Demo
+- Frontend: <`https://straitlearn.vercel.app`>
+- Backend API: <`https://straitlearn-api.onrender.com`>
+- GitHub: <`https://github.com/ElderNuel/straitlearn`>
+- Video pitch and demo: <`https://drive.google.com/drive/folders/1vGgWTBmR3BhfenVhdfIDCTwKkO6kuKEX?usp=sharing`>
 
-- **Frontend App (Vercel)**: `https://straitlearn.vercel.app`
-- **Backend API (Render)**: `https://straitlearn.onrender.com`
-- **System Architecture**: See [`ARCHITECTURE.md`](./ARCHITECTURE.md)
-- **Deployment Guide**: See [`DEPLOYMENT.md`](./DEPLOYMENT.md)
+Full system design: [ARCHITECTURE.md](./ARCHITECTURE.md).
+Production setup: [DEPLOYMENT.md](./DEPLOYMENT.md).
 
----
+## Problem and Solution
 
-## Why StraitLearn Exists
+Learners face expensive data, unstable connectivity, difficult academic wording, and examples disconnected from daily life. StraitLearn uses short, plain-language lessons, familiar village and neighborhood stories, a lightweight UI, and five-language support:
 
-Children in rural villages and neglected urban neighborhoods often face three barriers to digital learning:
+- `EN` - Simple English
+- `IG` - Igbo
+- `HA` - Hausa
+- `YO` - Yoruba
+- `SW` - Swahili
 
-1. **Confusing academic jargon** on screens that assume fluent technical English.
-2. **Foreign examples** that feel disconnected from daily village or neighborhood life.
-3. **Expensive mobile data and weak network coverage** that break heavy video-based apps.
+The client stores downloaded lessons, bookmarks, language preference, progress, and a pending-sync queue with `localStorage`. When connectivity returns, queued work is reconciled through `POST /progress/sync`.
 
-**StraitLearn solves all three:**
+## Features
 
-- **Zero Jargon, Plain Language**: Every button, lesson, and quiz hint uses warm, everyday words a child can read independently (_"Start Learning"_, _"Story Lesson"_, _"Helpful Hint"_, _"Saved on This Device"_).
-- **Relatable Everyday Scenarios**: Concepts are taught through familiar community stories—counting change at a local market, sharing fruit among siblings, measuring clean water, or using a shared family smartphone safely.
-- **Multilingual Support (`EN` / `IG` / `HA` / `YO` / `SW`)**: Learners can switch seamlessly between **Simple English**, **Igbo**, **Hausa**, **Yorùbá**, and **Swahili** to read stories and step-by-step hints in a language spoken at home.
-- **Low-Bandwidth & Offline-Resilient (`localStorage`)**: Lightweight text-first UI with zero heavy video bloat. Children can save lessons onto their phone/browser (`localStorage`) and complete practice checks offline, syncing progress automatically when connectivity returns.
+- Four foundational tracks: Numeracy, Literacy, Digital Skills, and Everyday Science
+- Searchable, filterable course catalog
+- Distraction-free story lesson reader with adjustable reading size
+- Multilingual lessons and remedial hints
+- Offline lesson saving and pending-progress sync
+- `STUDENT`, `EDUCATOR`, and `ADMIN` role-based access
+- Educator lesson and quiz authoring
+- Student progress dashboard
 
----
+## Guided Remedial Mastery Engine
 
-## Core Features & Standout Advanced Feature
+The advanced feature is evaluated by the server through `MasteryEvaluator`.
 
-### 1. Core Platform Capabilities
+- A score of `70%` or above marks a lesson mastered and updates `LessonProgress`.
+- A score below `70%` keeps the lesson in practice mode and returns targeted plain-language hints in the active language.
+- Quiz attempts and progress are recorded as audit data.
+- The quiz UI invites the learner to retry instead of presenting a discouraging failure state.
 
-- **Subject & Grade Catalog**: Browse foundational lessons across _Numeracy_, _Literacy_, _Digital Safety_, and _Everyday Science_ with clear reading-time badges and search/filter controls.
-- **Distraction-Free Story Lesson Reader**: Each lesson is structured into three easy cards—**Everyday Story**, **Step-by-Step Lesson**, and **Real-Life Example**—with adjustable text size (`A- / A+`), a language switcher, and one-tap **Save Offline to Device**.
-- **Offline Persistence & Background Sync**: Saves downloaded lessons, bookmarks, language preference, and queued quiz results in `localStorage` and reconciles them with the backend via `POST /progress/sync`.
-- **Role-Based Access (`STUDENT`, `EDUCATOR`, `ADMIN`)**: JWT authentication and NestJS role guards allow students to track stars/progress while educators create new courses, translated story lessons, and scenario quizzes.
+## Technology Stack
 
-### 2. Standout Advanced Feature: Guided Remedial Mastery Engine
+| Layer      | Technology                     | Responsibility                                            |
+| ---------- | ------------------------------ | --------------------------------------------------------- |
+| Frontend   | React 18, Vite, Tailwind CSS   | Responsive SPA and `localStorage` offline support         |
+| Backend    | NestJS, TypeScript             | REST API, validation, JWT authentication, and role guards |
+| Database   | PostgreSQL on Neon, Prisma ORM | Typed data access and versioned migrations                |
+| Testing    | Jest, Supertest                | Unit and HTTP end-to-end coverage                         |
+| Deployment | Vercel, Render, Neon           | Public frontend, API, and database                        |
 
-Instead of simply marking a child's answer "wrong," StraitLearn evaluates quiz submissions server-side (`MasteryEvaluator`) against a **70% mastery threshold**:
+## Local Setup
 
-- **Mastered (`>= 70%`)**: Awards a mastery star, updates `bestScore`, and unlocks the next lesson.
-- **Needs Practice (`< 70%`)**: Keeps the lesson open, delivers encouraging, step-by-step **Guided Remedial Hints** (in the learner's chosen language: Simple English, Igbo, Hausa, Yorùbá, or Swahili) explaining the real-life scenario behind each missed question, and invites the child to try again.
+### Requirements
 
----
+- Node.js 18 or newer
+- npm
+- PostgreSQL, or a free Neon database
 
-## Tech Stack
-
-| Layer                    | Technology                                 | Rationale                                                                                                     |
-| :----------------------- | :----------------------------------------- | :------------------------------------------------------------------------------------------------------------ |
-| **Frontend (`client/`)** | React, Vite, Tailwind CSS                  | Fast, lightweight SPA with instant client-side routing and `localStorage` offline persistence                 |
-| **Backend (`api/`)**     | NestJS, TypeScript                         | Modular controllers, services, DTO validation (`class-validator`), and JWT + Role guards                      |
-| **Database & ORM**       | PostgreSQL (Neon), Prisma ORM              | Relational data integrity with versioned migrations (`prisma migrate deploy`) and permanent free-tier storage |
-| **Testing**              | Jest, Supertest                            | Isolated unit tests for mastery scoring/progress sync + HTTP end-to-end tests for auth & role guards          |
-| **Deployment**           | Vercel (Frontend), Render (API), Neon (DB) | Zero-cost cloud hosting with SPA rewrites and automated Prisma migration deployment                           |
-
----
-
-## Repository Structure
-
-```text
-straitlearn/
-├── api/                         # NestJS + Prisma + PostgreSQL backend
-│   ├── prisma/                  # schema.prisma, migrations/, and multilingual seed.ts
-│   ├── src/
-│   │   ├── auth/                # JWT login/register, JwtAuthGuard, RolesGuard, @Roles
-│   │   ├── courses/             # Subject & grade-level catalog endpoints
-│   │   ├── lessons/             # Story lessons & EN/IG/HA/YO/SW translations
-│   │   ├── quizzes/             # Quiz submission & Guided Remedial Mastery Engine
-│   │   └── progress/            # Learner progress tracking & offline sync
-│   └── test/                    # Supertest end-to-end tests
-├── client/                      # React + Vite + Tailwind CSS SPA
-│   ├── src/
-│   │   ├── components/          # Navbar, LanguageSelector, OfflineBanner, CourseCard
-│   │   ├── context/             # AuthContext & LearningContext (localStorage sync)
-│   │   ├── pages/               # Landing, Catalog, LessonReader, QuizPractice, Dashboard, EducatorAdmin
-│   │   └── services/            # Centralized API client (api.js)
-│   └── vercel.json              # SPA route rewrite rule
-├── ARCHITECTURE.md              # Detailed system design & database schema document
-├── DEPLOYMENT.md                # Production deployment & free-tier cold-start guide
-├── PROMPTS.md                   # Structured AIM + MAP + OCEAN engineering prompts
-└── README.md                    # Project overview, setup instructions, and screenshots
-```
-
----
-
-## Local Setup Instructions
-
-### Prerequisites
-
-- Node.js 18+ and npm
-- A PostgreSQL database (local or free [Neon](https://neon.tech) project)
-
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/ElderNuel/straitlearn.git
-cd straitlearn
-```
-
-### 2. Configure & Run the Backend (`api/`)
+### Backend
 
 ```bash
 cd api
 npm install
 cp .env.example .env
-# Add your DATABASE_URL and JWT_SECRET inside api/.env (never commit .env)
-
+# Set DATABASE_URL and JWT_SECRET in api/.env.
+# Set DEMO_STUDENT_PASSWORD and DEMO_EDUCATOR_PASSWORD only if you want to seed demo accounts.
 npx prisma migrate dev --name init_straitlearn
 npx prisma db seed
 npm run start:dev
 ```
 
-The API will start on `http://localhost:3000`.
+The API runs at `http://localhost:3000`.
 
-### 3. Configure & Run the Frontend (`client/`)
-
-Open a new terminal:
+### Frontend
 
 ```bash
 cd client
 npm install
 cp .env.example .env
-# Set VITE_API_URL=http://localhost:3000 in client/.env
-
 npm run dev
 ```
 
-The web app will open on `http://localhost:5173`.
+Set `VITE_API_URL=http://localhost:3000` in `client/.env`. The app runs at `http://localhost:5173`.
 
----
+Never commit `.env` files or secret values.
 
-## Running Automated Tests
+## Test and Build Commands
 
-Inside `api/`:
+Run unit tests:
 
 ```bash
-# Run unit tests (Guided Remedial Mastery Engine & Progress Sync)
+cd api
 npm test
+```
 
-# Run end-to-end API & role-guard tests
+Run end-to-end tests:
+
+```bash
+cd api
 npm run test:e2e
 ```
 
----
+Run production builds:
 
-## Demo Accounts (Seeded)
+```bash
+cd api
+npm run build
 
-| Role         | Email                        | Password       | Capabilities                                                                         |
-| :----------- | :--------------------------- | :------------- | :----------------------------------------------------------------------------------- |
-| **Student**  | `student@straitlearn.local`  | `Student@123`  | Read multilingual lessons, save offline, take quizzes, view remedial hints & stars   |
-| **Educator** | `educator@straitlearn.local` | `Educator@123` | Create new courses, story lessons, local-language translations, and scenario quizzes |
+cd ../client
+npm run build
+```
 
----
+## Demo Accounts
+
+The seed creates these role-based demo identities:
+
+| Role     | Email                        | Password                                            |
+| -------- | ---------------------------- | --------------------------------------------------- |
+| Student  | `student@straitlearn.local`  | Private demo password supplied by the project owner |
+| Educator | `educator@straitlearn.local` | Private demo password supplied by the project owner |
+
+No passwords are stored in this README or in source code. You may also create a public account through `/register` for demonstration.
+
+## API Routes
+
+- `POST /auth/register`
+- `POST /auth/login`
+- `GET /courses`
+- `POST /courses`
+- `GET /courses/:id/lessons`
+- `GET /lessons/:id`
+- `POST /lessons`
+- `POST /quizzes/lessons/:lessonId/submit`
+- `GET /progress/me`
+- `POST /progress/sync`
 
 ## Screenshots
 
-> _Add screenshots of your live deployed application below before final submission:_
+1. Landing page and language picker: `docs/screenshots/landing.png`
+2. Subject catalog: `docs/screenshots/catalog.png`
+3. Lesson reader and offline save: `docs/screenshots/lesson-reader.png`
+4. Quiz and remedial hints: `docs/screenshots/remedial-quiz.png`
+5. Student progress dashboard: `docs/screenshots/dashboard.png`
+6. Educator lesson studio: `docs/screenshots/educator.png`
 
-- **Home & Language Picker**: `![StraitLearn Home](docs/screenshots/home.png)`
-- **Story Lesson Reader (Multilingual + Offline Save)**: `![Lesson Reader](docs/screenshots/lesson-reader.png)`
-- **Guided Remedial Mastery Quiz & Hints**: `![Remedial Quiz](docs/screenshots/remedial-quiz.png)`
-- **Student Progress Dashboard**: `![Student Dashboard](docs/screenshots/dashboard.png)`
+## Solo Contribution
+
+Emmanuel Chijinkem Ukah designed and implemented the architecture, backend, frontend, offline sync, testing, documentation, and deployment.
