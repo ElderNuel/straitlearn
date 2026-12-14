@@ -59,6 +59,32 @@ Set private `DEMO_STUDENT_PASSWORD` and `DEMO_EDUCATOR_PASSWORD` values before s
 
 After Vercel is deployed, set Render's `CLIENT_URL` to the exact Vercel origin and redeploy or restart the API. `api/src/main.ts` enables CORS using `CLIENT_URL`, then `FRONTEND_URL`, with localhost as the development fallback.
 
+## Nigeria and Other Regional Network Issues
+
+If a browser or hosting dashboard requires a VPN even though DNS resolution works, classify the failure by checking a direct HTTPS request:
+
+```bash
+curl.exe -I https://straitlearn.vercel.app/
+curl.exe -I https://straitlearn-api.onrender.com/courses
+```
+
+Connection reset or timeout from only one Nigerian network, while the site works with VPN or mobile data, normally indicates ISP routing, DNS filtering, or a carrier firewall issue. It is not evidence that the React build or Render start command is invalid.
+
+Permanent options:
+
+1. Use a provider with a region closer to Nigeria, such as Frankfurt or Amsterdam, and configure the frontend with that API origin.
+2. Put an accessible custom domain in front of the API and enable an HTTPS reverse proxy/CDN such as Cloudflare. Validate the provider custom domain first, then proxy and test it over the affected Nigerian network.
+3. If Vercel itself remains unreachable, move the frontend or add a second edge deployment through a CDN/provider that is reachable from the affected ISP.
+4. Keep DNS and TLS records simple; do not add an A record with a guessed IP or use multiple conflicting proxy configurations.
+
+Before changing hosting, test from another ISP or mobile data and verify:
+
+- `DATABASE_URL` is set on Render.
+- `JWT_SECRET` is set on Render.
+- `CLIENT_URL=https://straitlearn.vercel.app` is set on Render.
+- `VITE_API_URL=https://straitlearn-api.onrender.com` is set on Vercel for Production and Preview environments.
+- Both services have been redeployed after environment-variable changes.
+
 ## 4. CORS Configuration
 
 The allowed origin must match the deployed frontend exactly, including `https://` and the domain, but normally not a trailing slash.
