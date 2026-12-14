@@ -5,5 +5,10 @@ node_modules/
 dist/
 coverage/
 .DS_Store
+*.tsbuildinfo
+api/prisma/*.js
+api/prisma/*.d.ts
+api/test/*.js
+api/test/*.d.ts
 .neon
 .vscode
