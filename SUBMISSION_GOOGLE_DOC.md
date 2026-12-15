@@ -7,10 +7,10 @@
 **Project:** StraitLearn — SDG 4 E-Learning Platform for Underprivileged Children
 **Builder:** Emmanuel Chijinkem Ukah
 **Submission type:** Solo submission
-**GitHub repository:** <`https://github.com/ElderNuel/straitlearn`>
-**Live frontend:** <`https://straitlearn.vercel.app`>
-**Live API:** <`https://straitlearn-api.onrender.com`>
-**Video demo and pitch:** <`https://drive.google.com/drive/folders/1vGgWTBmR3BhfenVhdfIDCTwKkO6kuKEX?usp=sharing`>
+**GitHub repository:** [https://github.com/ElderNuel/straitlearn](https://github.com/ElderNuel/straitlearn)
+**Live frontend:** [https://straitlearn.vercel.app](https://straitlearn.vercel.app)
+**Live API:** [https://straitlearn-api.onrender.com](https://straitlearn-api.onrender.com)
+**Video demo and pitch:** [https://drive.google.com/drive/folders/1vGgWTBmR3BhfenVhdfIDCTwKkO6kuKEX?usp=sharing](https://drive.google.com/drive/folders/1vGgWTBmR3BhfenVhdfIDCTwKkO6kuKEX?usp=sharing)
 **Documentation:** [README.md](./README.md), [DEPLOYMENT.md](./DEPLOYMENT.md), [ARCHITECTURE.md](./ARCHITECTURE.md)
 
 ## 2. Executive Summary

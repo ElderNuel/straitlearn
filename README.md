@@ -4,10 +4,10 @@ StraitLearn is a mobile-first, low-bandwidth learning platform for underprivileg
 
 ## Live Submission Links
 
-- Frontend: <`https://straitlearn.vercel.app`>
-- Backend API: <`https://straitlearn-api.onrender.com`>
-- GitHub: <`https://github.com/ElderNuel/straitlearn`>
-- Video pitch and demo: <`https://drive.google.com/drive/folders/1vGgWTBmR3BhfenVhdfIDCTwKkO6kuKEX?usp=sharing`>
+- [Frontend](https://straitlearn.vercel.app)
+- [Backend API](https://straitlearn-api.onrender.com)
+- [GitHub repository](https://github.com/ElderNuel/straitlearn)
+- [Video pitch and demo](https://drive.google.com/drive/folders/1vGgWTBmR3BhfenVhdfIDCTwKkO6kuKEX?usp=sharing)
 
 Full system design: [ARCHITECTURE.md](./ARCHITECTURE.md).
 Production setup: [DEPLOYMENT.md](./DEPLOYMENT.md).
