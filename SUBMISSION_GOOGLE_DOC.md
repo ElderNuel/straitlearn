@@ -83,7 +83,7 @@ Production hosting:
 - Database: Neon PostgreSQL
 - Backend: Render Web Service
 - Frontend: Vercel
-- Render build: `npm install && npx prisma generate && npm run build`
+- Render build: `npm ci --include=dev && npm run build`
 - Render start: `npx prisma migrate deploy && npm run start:prod`
 - Vercel build: `npm run build`
 - Vercel output: `dist`

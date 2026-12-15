@@ -3,7 +3,7 @@
 * **Mission & UX Principle**: Deliver free, accessible, low-bandwidth-friendly foundational education (literacy, numeracy, digital skills, science) with clear typography, lightweight pages, encouraging feedback, and mobile-first responsiveness for modest devices and intermittent connections.
 * **Tech Stack & Free-Tier Hosting**:
   * **Frontend (`client/`)**: React + Vite + Tailwind CSS (deployed on Vercel free tier; configured via `VITE_API_URL`).
-  * **Backend (`api/`)**: NestJS + TypeScript (deployed on Render free web service; build: `npm install --include=dev && npx prisma generate && npm run build`; start: `npx prisma migrate deploy && npm run start:prod`).
+  * **Backend (`api/`)**: NestJS + TypeScript (deployed on Render free web service; build: `npm ci --include=dev && npm run build`; start: `npx prisma migrate deploy && npm run start:prod`).
   * **Database**: PostgreSQL on Neon free tier via Prisma ORM (`schema.prisma` + versioned migrations).
 * **Core Domain Models & Roles**:
   * `Role` enum: `STUDENT`, `EDUCATOR`, `ADMIN`

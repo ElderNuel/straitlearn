@@ -23,7 +23,7 @@ Neon free-tier compute may scale to zero after inactivity. The first database re
    - Root Directory: `api`
    - Runtime: `Node`
    - Instance Type: `Free`
-   - Build Command: `npm install --include=dev && npx prisma generate && npm run build`
+   - Build Command: `npm ci --include=dev && npm run build`
    - Start Command: `npx prisma migrate deploy && npm run start:prod`
 4. Add environment variables:
    - `DATABASE_URL`: the Neon PostgreSQL connection string
